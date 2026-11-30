@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f0">
+<title>SpeedGun — Cricket Bowling Speed Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f0;--card:#fff;--ink:#10281c;--mute:#5b6e62;--line:#dce3d8;--acc:#b3252b;--on:#fff;--grn:#1f6b45;--amb:#9a6200;--r:18px}
+[data-theme=dark]{--bg:#0a1510;--card:#122219;--ink:#eaf2ea;--mute:#93a89a;--line:#244034;--acc:#e24d52;--on:#1b0607;--grn:#6fcf97;--amb:#f0b35a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.45 "DM Sans",system-ui,-apple-system,Roboto,sans-serif;transition:background .25s,color .25s}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.app{height:100%;height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;position:relative;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+.bar h1{font:800 20px Fraunces,Georgia,serif;margin:0}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.stage{flex:1;position:relative;min-height:0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:4px 16px 16px;overflow-y:auto;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateX(14px)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+h2{font:800 28px/1.08 Fraunces,Georgia,serif;margin:0}
+h3{font:600 18px Fraunces,Georgia,serif;margin:0}
+p{margin:0}.mut{color:var(--mute)}.sm{font-size:12.5px}.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font-weight:700;min-height:48px;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.ghost{background:transparent}
+:focus-visible{outline:3px solid var(--grn);outline-offset:2px}
+.foot{margin-top:auto;display:flex;gap:10px;padding-top:6px}.foot>*{flex:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl{display:flex;flex-direction:column;gap:5px}.fl label{font-size:12.5px;font-weight:700;color:var(--mute)}
+input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+.rd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;min-width:0}
+.rd b{font-size:17px;overflow-wrap:anywhere}.rd small{color:var(--mute)}
+.hero{position:relative;flex:1;min-height:0;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#2f7d52,#0d2a1b)}
+.hero img,.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#07140df0,#07140d30 75%)}
+.hero .tx{position:absolute;left:20px;right:20px;bottom:20px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:8px}
+.hero .tx p{opacity:.88}
+.banner{position:relative;height:96px;flex:none;border-radius:var(--r);overflow:hidden;background:linear-gradient(160deg,#2f7d52,#0d2a1b)}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav .btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;padding:8px 4px}.nav .btn span{font-size:20px}
+.video-shell{background:#000;border-radius:var(--r);overflow:hidden;display:grid;place-items:center}
+.video-shell video{width:100%;max-height:32dvh;display:block;background:#000}
+.tabs{display:flex;gap:6px}.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 4px;font-size:12.5px;font-weight:700}
+.tab.active{background:var(--grn);color:var(--bg);border-color:var(--grn)}
+.result{text-align:center;padding:16px}.result .number{font:800 clamp(56px,16vw,84px)/1 Fraunces,Georgia,serif;color:var(--acc)}
+.quality{font-weight:800}.quality.good{color:var(--grn)}.quality.mid{color:var(--amb)}.quality.poor{color:var(--acc)}
+.saved-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:12px;font-weight:800;color:var(--grn)}
+.list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13px}.chk input{width:20px;min-height:0;margin-top:2px;accent-color:var(--acc)}
+.sheet{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:var(--bg);width:100%;border-radius:26px 26px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:90dvh;overflow-y:auto;scrollbar-width:none}
+#toast{position:absolute;left:16px;right:16px;bottom:90px;z-index:9;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="bar"><button class="ib" id="backBtn" aria-label="Back">‹</button><h1 id="ttl">SpeedGun</h1><button class="ib" id="themeBtn" aria-label="Switch theme">☾</button></header>
+<main class="stage">
+
+<section class="screen on" id="s-home">
+ <div class="hero"><img alt="" src="https://picsum.photos/seed/cricket-pitch/900/1100" onerror="this.remove()">
+  <div class="tx"><h2>Measure the delivery.</h2><p>Pick two moments in a video, add the distance, and get an estimated bowling speed.</p></div></div>
+ <div class="cols"><button class="btn pri" id="recordBtn">⏺ Record video</button><button class="btn" id="uploadBtn">▧ Upload video</button></div>
+ <input id="fileInput" type="file" accept="video/*" class="hidden">
+ <nav class="nav"><button class="btn ghost" id="guidelinesBtn"><span>☰</span>Guidelines</button><button class="btn ghost" id="settingsBtn"><span>✎</span>My measurements</button><button class="btn ghost" data-go="hist"><span>◷</span>Saved results</button></nav>
+</section>
+
+<section class="screen" id="s-camera">
+ <div class="video-shell"><video id="cameraPreview" autoplay muted playsinline></video></div>
+ <p class="mut sm" id="cameraStatus">Camera preview will appear here.</p>
+ <div class="foot"><button class="btn pri" id="startRec">Start recording</button><button class="btn" id="stopRec" disabled>Stop &amp; use</button></div>
+ <button class="btn ghost" id="cancelCam">Close camera</button>
+</section>
+
+<section class="screen" id="s-footage">
+ <div><h3 id="videoTitle">Your delivery</h3><p class="mut sm">Check the clip details and confirm the frame rate.</p></div>
+ <div class="cols" style="grid-template-columns:repeat(3,1fr)"><div class="rd"><b id="durationOut">—</b><small>Duration</small></div><div class="rd"><b id="resolutionOut">—</b><small>Size</small></div><div class="rd"><b id="fpsOut">Unknown</b><small>Frame rate</small></div></div>
+ <div class="cols"><div class="fl"><label for="fpsInput">Source FPS</label><input id="fpsInput" type="number" min="1" max="1000" step="0.01" placeholder="e.g. 120"></div><div class="fl"><label for="fpsMode">Timing mode</label><select id="fpsMode"><option value="constant">Constant (CFR)</option><option value="variable">Variable / unknown</option></select></div></div>
+ <p class="mut sm" id="fpsNote">A browser cannot reliably infer the original FPS from ordinary video metadata. Confirm the source FPS from the camera/video details for the best timing estimate.</p>
+ <p class="mut sm">With variable frame rate, the selected timestamps are the time basis. FPS is then used for frame-step navigation only.</p>
+ <div class="foot"><button class="btn" id="changeVideo">Change video</button><button class="btn pri" data-go="mark">Continue</button></div>
+</section>
+
+<section class="screen" id="s-mark">
+ <div class="video-shell"><video id="video" controls playsinline></video></div>
+ <div class="cols"><button class="btn" id="backFrame">← 1 frame</button><button class="btn" id="forwardFrame">1 frame →</button></div>
+ <div class="rd"><small>Current timestamp</small><b id="currentTime">0.000 s</b></div>
+ <div class="cols">
+  <div class="rd"><small>Release</small><b id="releaseOut">Not selected</b><small id="releaseTime">—</small><button class="btn pri" id="markRelease" style="margin-top:8px;padding:8px">Set release</button></div>
+  <div class="rd"><small>Arrival</small><b id="arrivalOut">Not selected</b><small id="arrivalTime">—</small><button class="btn pri" id="markArrival" style="margin-top:8px;padding:8px">Set arrival</button></div>
+ </div>
+ <p class="mut sm">Pause at the exact moment, then tap a button. If the ball bounces before the arrival point, the distance must follow the real path.</p>
+ <div class="foot"><button class="btn pri" data-go="dist">Continue</button></div>
+</section>
+
+<section class="screen" id="s-dist">
+ <div><h3>How far did the ball travel?</h3><p class="mut sm">Enter a measured distance, or get help estimating one.</p></div>
+ <div class="cols"><div class="fl"><label for="distanceInput">Distance</label><input id="distanceInput" type="number" min="0.01" step="0.01" placeholder="Enter distance"></div><div class="fl"><label for="distanceUnit">Unit</label><select id="distanceUnit"><option value="m">Metres (m)</option><option value="ft">Feet (ft)</option></select></div></div>
+ <div class="fl"><label for="distanceUncertainty">Distance uncertainty (± metres)</label><input id="distanceUncertainty" type="number" min="0" step="0.01" placeholder="e.g. 0.5"></div>
+ <button class="btn" id="estimateBtn">No tape measure? Help me estimate</button>
+ <p class="sm mut" id="estimateStatus" aria-live="polite"></p>
+ <div class="foot"><button class="btn pri" data-go="calc">Continue</button></div>
+</section>
+
+<section class="screen" id="s-calc">
+ <p class="mut sm" id="calcHint">Select both moments and enter a distance, then calculate.</p>
+ <div id="resultArea" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+  <div class="card result"><small class="mut">Estimated bowling speed</small><div class="number" id="speedOut">—</div><b>km/h</b><p class="mut sm" id="speedMs">—</p></div>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr)"><div class="rd"><b id="timeOut">—</b><small>Time</small></div><div class="rd"><b id="distanceOut">—</b><small>Distance</small></div><div class="rd"><b id="qualityOut" class="quality">—</b><small>Quality</small></div></div>
+  <div class="card"><small class="mut">Estimated range</small><div style="font:800 22px Fraunces,Georgia,serif" id="rangeOut">—</div><p class="mut" style="font-size:11.5px;margin-top:4px" id="uncertaintyNote">This is a model-based estimate, not a guaranteed error bound.</p></div>
+  <div class="cols"><button class="btn" id="saveResult">Save result</button><button class="btn" id="newMeasurement">New measurement</button></div>
+ </div>
+ <p class="mut" style="font-size:11.5px">An approximate estimate, not a certified radar reading.</p>
+ <div class="foot"><button class="btn pri" id="calculateBtn">Calculate speed</button></div>
+</section>
+
+<section class="screen" id="s-settings">
+ <div><h3>My measurements</h3><p class="mut sm">Saved only in this browser on this device. No account needed.</p></div>
+ <div class="fl"><label for="profileFoot">Foot length (cm)</label><input id="profileFoot" type="number" min="1" step="0.1"></div>
+ <div class="fl"><label for="profileStep">Average walking step (cm)</label><input id="profileStep" type="number" min="1" step="0.1"></div>
+ <div class="fl"><label for="profileHand">Hand span (cm)</label><input id="profileHand" type="number" min="1" step="0.1"></div>
+ <p class="mut sm" id="profileStatus">No measurements saved yet.</p>
+ <div class="foot"><button class="btn pri" id="saveProfile">Save my measurements</button></div>
+</section>
+
+<section class="screen" id="s-guide">
+ <div class="banner"><img alt="" src="https://cdn.pixabay.com/photo/2020/08/24/10/34/cricket-5513478_1280.jpg" onerror="this.remove()"></div>
+ <h3>Before your first delivery</h3>
+ <ul class="list sm mut">
+  <li>Prefer genuine high-frame-rate footage (120 FPS or higher).</li>
+  <li>Keep the camera steady, the ball visible and the light good.</li>
+  <li>Use the original clip; social apps can change frame timing.</li>
+  <li>Choose the real release moment and a clear arrival point.</li>
+  <li>Enter the distance the ball travelled, not automatically 22 yards.</li>
+  <li>A measured distance beats a step or object estimate.</li>
+ </ul>
+ <label class="chk"><input type="checkbox" id="acknowledge"> I understand that results are estimates, not certified measurements.</label>
+ <button class="btn ghost" data-go="about">What can SpeedGun do?</button>
+ <div class="foot"><button class="btn ghost" id="closeWelcome">Skip for now</button><button class="btn pri" id="continueWelcome" disabled>Continue</button></div>
+</section>
+
+<section class="screen" id="s-about">
+ <div class="banner"><img alt="" src="https://picsum.photos/seed/stadium-lights/800/360" onerror="this.remove()"></div>
+ <div class="card"><h3>It can</h3><p class="sm mut">Calculate speed from two selected moments and a distance you supply, and show its assumptions and an estimated range.</p></div>
+ <div class="card"><h3>It cannot</h3><p class="sm mut">Guarantee the exact FPS of a browser video, find the ball automatically, work out the real ball path from one distance, or certify a professional reading.</p></div>
+ <p class="mut" style="font-size:11.5px">SpeedGun is an independent educational tool, not affiliated with the ICC or any governing body. Video is processed on your device; nothing is uploaded.</p>
+ <div class="foot"><button class="btn pri" data-go="home">Done</button></div>
+</section>
+
+<section class="screen" id="s-hist">
+ <div><h3>Recent measurements</h3><p class="mut sm">Saved on this device only.</p></div>
+ <div id="history"><p class="mut sm">No saved results yet.</p></div>
+</section>
+
+</main>
+
+<div class="sheet hidden" id="sheet"><div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><h3>Estimate the distance</h3><button class="btn ghost" id="closeSheet" style="min-height:40px;padding:6px 12px">Close</button></div>
+ <p class="mut sm">Rough aids only, not a substitute for a measured distance.</p>
+ <div class="tabs"><button class="tab active" data-tab="steps">Steps</button><button class="tab" data-tab="body">My body</button><button class="tab" data-tab="equipment">Equipment</button></div>
+ <div id="helperSteps"><div class="cols"><div class="fl"><label for="stepCount">Number of steps</label><input id="stepCount" type="number" min="1" step="1" placeholder="e.g. 25"></div><div class="fl"><label for="stepLength">Step length (cm)</label><input id="stepLength" type="number" min="1" step="0.1" placeholder="e.g. 72"></div></div>
+  <p class="mut sm" style="margin:8px 0">Walk a known distance and divide by your steps to calibrate your own step length.</p><button class="btn pri" id="useSteps" style="width:100%">Use step estimate</button></div>
+ <div id="helperBody" class="hidden"><div class="cols"><div class="fl"><label for="footLength">Foot length (cm)</label><input id="footLength" type="number" min="1" step="0.1" placeholder="e.g. 25"></div><div class="fl"><label for="handSpan">Hand span (cm)</label><input id="handSpan" type="number" min="1" step="0.1" placeholder="e.g. 20"></div></div>
+  <p class="mut sm" style="margin:8px 0">Averages vary a lot; measure your own once. Placing feet end to end adds gaps and overlap.</p><button class="btn pri" id="useFeet" style="width:100%">Use foot-length estimate</button></div>
+ <div id="helperEquipment" class="hidden"><div class="cols"><div class="fl"><label for="objectLength">Object length (cm)</label><input id="objectLength" type="number" min="1" step="0.1" placeholder="e.g. 85"></div><div class="fl"><label for="objectCount">Number of lengths</label><input id="objectCount" type="number" min="1" step="0.1" placeholder="e.g. 20"></div></div>
+  <p class="mut sm" style="margin:8px 0">Use a bat of known length, a stump (71.1 cm) or another known object. Keep it straight.</p><button class="btn pri" id="useObject" style="width:100%">Use object estimate</button></div>
+</div></div>
+<div class="sheet hidden" id="dlg" style="z-index:8"><div><p id="dlgMsg"></p><input id="dlgIn" type="number" step="0.1" inputmode="decimal"><div class="cols"><button class="btn ghost" id="dlgNo">Cancel</button><button class="btn pri" id="dlgOk">OK</button></div></div></div>
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let videoURL=null, stream=null, recorder=null, chunks=[], releaseTime=null, arrivalTime=null, releaseFrame=null, arrivalFrame=null, currentFileName='', resultData=null;
+ const STORAGE={profile:'speedgun_profile_v1',history:'speedgun_history_v1',welcomed:'speedgun_welcomed_v1',theme:'speedgun_theme_v1'};
+ const read=(key, fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+ const write=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}};
+ const profile=read(STORAGE.profile,{});
+ // In-app replacements for alert()/prompt(), which many WebViews block
+ let tt;const alert=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+ const prompt=m=>new Promise(r=>{$('dlgMsg').textContent=m;$('dlgIn').value='';$('dlg').classList.remove('hidden');$('dlgIn').focus();const f=v=>{$('dlg').classList.add('hidden');r(v)};$('dlgOk').onclick=()=>f($('dlgIn').value);$('dlgNo').onclick=()=>f(null)});
+ // Screen navigation
+ const TT={home:'SpeedGun',camera:'Record',footage:'Your footage',mark:'Mark the delivery',dist:'Distance',calc:'Calculate',settings:'My measurements',guide:'Guidelines',about:'About',hist:'Saved results'};
+ const stack=[];let cur='home';
+ function go(n,back){if(cur==='camera'&&n!=='camera')stopCamera();if(!back&&cur!==n&&cur!=='camera'&&n!=='home')stack.push(cur);if(n==='home')stack.length=0;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));cur=n;$('ttl').textContent=TT[n];$('backBtn').style.visibility=stack.length?'visible':'hidden'}
+ $('backBtn').onclick=()=>{if(stack.length)go(stack.pop(),true)};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ // Light / dark
+ function setTheme(t){document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'☀':'☾';$('themeBtn').setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' mode');document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0a1510':'#f5f6f0';write(STORAGE.theme,t)}
+ $('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+ setTheme(read(STORAGE.theme,window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+ function fmt(t){return Number.isFinite(t)?t.toFixed(3)+' s':'—'}
+ function getFPS(){return Number($('fpsInput').value)||null}
+ function updateCurrent(){const t=$('video').currentTime||0;$('currentTime').textContent=fmt(t);const fps=getFPS();if(fps){$('backFrame').textContent='← 1 frame';$('forwardFrame').textContent='1 frame →'}}
+ function loadProfile(){ $('profileFoot').value=profile.foot||'';$('profileStep').value=profile.step||'';$('profileHand').value=profile.hand||'';$('footLength').value=profile.foot||'';$('stepLength').value=profile.step||'';$('handSpan').value=profile.hand||'';$('profileStatus').textContent=profile.foot||profile.step||profile.hand?'Saved measurements loaded from this browser.':'No measurements saved yet.'}
+ function saveProfile(){const p={foot:Number($('profileFoot').value)||null,step:Number($('profileStep').value)||null,hand:Number($('profileHand').value)||null};write(STORAGE.profile,p);Object.assign(profile,p);loadProfile();$('profileStatus').textContent='Measurements saved on this device.'}
+ function renderHistory(){const arr=read(STORAGE.history,[]);$('history').innerHTML=arr.length?arr.slice(0,5).map(x=>`<div class="saved-item"><div><b>${x.speed.toFixed(1)} km/h</b><div class="mut sm">${escapeHTML(x.date)} · ${x.distance.toFixed(2)} m · ${x.time.toFixed(3)} s</div></div><span class="tag">${escapeHTML(x.quality)}</span></div>`).join(''):'<p class="mut sm">No saved results yet.</p>'}
+ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function useVideo(file){if(!file)return;if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(file);currentFileName=file.name||'Recorded delivery';$('video').src=videoURL;$('videoTitle').textContent=currentFileName;go('footage');releaseTime=arrivalTime=releaseFrame=arrivalFrame=null;updateMarks();$('resultArea').classList.add('hidden');$('calcHint').classList.remove('hidden');$('fpsInput').value='';$('fpsOut').textContent='Unknown';$('fpsNote').textContent='A browser cannot reliably infer the original FPS from ordinary video metadata. Confirm the source FPS from the camera/video details for the best timing estimate.';$('video').load(); }
+ $('uploadBtn').onclick=()=>$('fileInput').click();$('changeVideo').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>useVideo(e.target.files[0]);
+ $('video').addEventListener('loadedmetadata',()=>{$('durationOut').textContent=fmt($('video').duration);$('resolutionOut').textContent=$('video').videoWidth+' × '+$('video').videoHeight;updateCurrent();});
+ $('video').addEventListener('timeupdate',updateCurrent);$('video').addEventListener('seeked',updateCurrent);
+ function seekFrame(dir){const fps=getFPS();if(!fps){alert('Enter the source FPS first to use frame-step navigation.');return}$('video').pause();$('video').currentTime=Math.max(0,Math.min($('video').duration,$('video').currentTime+dir/fps))}
+ $('backFrame').onclick=()=>seekFrame(-1);$('forwardFrame').onclick=()=>seekFrame(1);
+ function updateMarks(){const fps=getFPS();$('releaseOut').textContent=releaseFrame===null?'Not selected':'Frame '+releaseFrame;$('arrivalOut').textContent=arrivalFrame===null?'Not selected':'Frame '+arrivalFrame;$('releaseTime').textContent=releaseTime===null?'—':fmt(releaseTime);$('arrivalTime').textContent=arrivalTime===null?'—':fmt(arrivalTime)}
+ $('markRelease').onclick=()=>{releaseTime=$('video').currentTime;releaseFrame=getFPS()?Math.round(releaseTime*getFPS()):null;updateMarks()};
+ $('markArrival').onclick=()=>{arrivalTime=$('video').currentTime;arrivalFrame=getFPS()?Math.round(arrivalTime*getFPS()):null;updateMarks()};
+ $('fpsInput').oninput=()=>{if(releaseTime!==null)releaseFrame=getFPS()?Math.round(releaseTime*getFPS()):null;if(arrivalTime!==null)arrivalFrame=getFPS()?Math.round(arrivalTime*getFPS()):null;updateMarks();$('fpsOut').textContent=getFPS()?getFPS()+' (entered)':'Unknown'};
+ $('fpsMode').onchange=()=>{$('fpsNote').textContent=$('fpsMode').value==='variable'?'Variable/unknown frame-rate mode uses the difference between selected timestamps. FPS is only used for approximate frame numbering and navigation.':'Constant-FPS mode calculates time from the selected frame numbers and the FPS you enter. Make sure the source video really uses constant frame rate.'};
+ $('distanceUnit').onchange=()=>{};
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['steps','body','equipment'].forEach(t=>$('helper'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hidden',t!==b.dataset.tab))});
+ $('estimateBtn').onclick=()=>$('sheet').classList.remove('hidden');$('closeSheet').onclick=()=>$('sheet').classList.add('hidden');
+ function setDistance(m,uncertainty,description){if(!Number.isFinite(m)||m<=0){alert('Please enter valid positive measurements.');return}const factor=$('distanceUnit').value==='ft'?3.28084:1;$('distanceInput').value=(m*factor).toFixed(2);$('distanceUncertainty').value=(uncertainty*factor).toFixed(2);$('estimateStatus').textContent=description+' Estimated distance: '+m.toFixed(2)+' m, with an assumed uncertainty of ±'+uncertainty.toFixed(2)+' m.';$('sheet').classList.add('hidden')}
+ $('useSteps').onclick=()=>{const n=Number($('stepCount').value),cm=Number($('stepLength').value);if(!(n>0&&cm>0))return alert('Enter a positive step count and step length.');const m=n*cm/100;setDistance(m,Math.max(.05*m,.5),'Personal step-count estimate.')};
+ $('useFeet').onclick=async()=>{const cm=Number($('footLength').value);if(!(cm>0))return alert('Enter your own foot length.');const n=await prompt('How many foot-lengths cover the distance?');if(n===null||!(Number(n)>0))return;const m=Number(n)*cm/100;setDistance(m,Math.max(.08*m,.5),'Foot-length estimate. Gaps and overlaps may increase error.')};
+ $('useObject').onclick=()=>{const cm=Number($('objectLength').value),n=Number($('objectCount').value);if(!(cm>0&&n>0))return alert('Enter a known object length and a positive count.');const m=cm*n/100;setDistance(m,Math.max(.03*m,.2),'Known-object estimate.')};
+ $('saveProfile').onclick=saveProfile;
+ $('calculateBtn').onclick=()=>{
+  const dRaw=Number($('distanceInput').value),d=dRaw*($('distanceUnit').value==='ft'?0.3048:1),duRaw=Number($('distanceUncertainty').value)||0,du=duRaw*($('distanceUnit').value==='ft'?0.3048:1);
+  if(releaseTime===null||arrivalTime===null)return alert('Select both the release and arrival moments first.');
+  if(arrivalTime<=releaseTime)return alert('The arrival moment must be after the release moment.');
+  if(!(d>0))return alert('Enter a valid distance.');
+  const fps=getFPS(),mode=$('fpsMode').value;
+  let t=arrivalTime-releaseTime,dt=0,frameDifference=null;
+  if(mode==='constant'){if(!fps)return alert('Enter the source FPS for constant-frame-rate mode.');frameDifference=(arrivalFrame??Math.round(arrivalTime*fps))-(releaseFrame??Math.round(releaseTime*fps));if(frameDifference<=0)return alert('The selected frame difference must be positive.');t=frameDifference/fps;dt=1/fps;}
+  else {dt=fps?1/fps:0.02;}
+  const speed=d/t*3.6;
+  // Conservative interval: distance uncertainty and timing uncertainty are independently combined at their bounds.
+  const dMin=Math.max(0,d-du),dMax=d+du,tMin=Math.max(.0001,t-dt),tMax=t+dt;
+  const low=dMin/tMax*3.6,high=dMax/tMin*3.6;
+  const relative=(du/Math.max(d,.001))+(dt/Math.max(t,.001));
+  let quality='GOOD',qClass='good';if(relative>.12){quality='POOR';qClass='poor'}else if(relative>.05||!fps){quality='MODERATE';qClass='mid'}
+  if($('fpsMode').value==='variable'&&!fps){quality=relative>.12?'POOR':'MODERATE';qClass=quality==='POOR'?'poor':'mid'}
+  $('speedOut').textContent=speed.toFixed(1);$('speedMs').textContent=(speed/3.6).toFixed(2)+' m/s';$('timeOut').textContent=t.toFixed(4)+' s';$('distanceOut').textContent=d.toFixed(2)+' m';$('qualityOut').textContent=quality;$('qualityOut').className='quality '+qClass;$('rangeOut').textContent=low.toFixed(1)+' – '+high.toFixed(1)+' km/h';
+  $('uncertaintyNote').textContent=`Conservative interval using ±${du.toFixed(2)} m distance and ±${dt.toFixed(4)} s timing uncertainty. It excludes other errors such as blur, wrong event selection, camera geometry or path assumptions.`;
+  $('resultArea').classList.remove('hidden');$('calcHint').classList.add('hidden');resultData={speed,time:t,distance:d,quality,low,high,date:new Date().toLocaleString()};
+ };
+ $('saveResult').onclick=()=>{if(!resultData)return;const arr=read(STORAGE.history,[]);arr.unshift(resultData);write(STORAGE.history,arr.slice(0,20));renderHistory();alert('Result saved in this browser.')};
+ $('newMeasurement').onclick=()=>{releaseTime=arrivalTime=releaseFrame=arrivalFrame=null;updateMarks();$('resultArea').classList.add('hidden');$('calcHint').classList.remove('hidden');$('video').currentTime=0;$('distanceInput').value='';$('distanceUncertainty').value='';$('estimateStatus').textContent='';go('home')};
+ // Camera capture
+ $('recordBtn').onclick=async()=>{go('camera');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('cameraPreview').srcObject=stream;$('cameraStatus').textContent='Camera ready. Recording format and frame rate depend on your device/browser.'}catch(e){go('home');alert('Camera unavailable: '+e.message+'. You can still upload a video from the gallery.')}};
+ $('startRec').onclick=()=>{if(!stream)return;chunks=[];let opts={};if(MediaRecorder.isTypeSupported('video/webm;codecs=vp9'))opts.mimeType='video/webm;codecs=vp9';else if(MediaRecorder.isTypeSupported('video/webm'))opts.mimeType='video/webm';recorder=new MediaRecorder(stream,opts);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});useVideo(new File([blob],'speedgun-recording.webm',{type:blob.type}));stopCamera()};recorder.start();$('startRec').disabled=true;$('stopRec').disabled=false;$('cameraStatus').textContent='Recording…';};
+ $('stopRec').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();$('stopRec').disabled=true;$('startRec').disabled=false};
+ function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cameraPreview').srcObject=null}
+ $('cancelCam').onclick=()=>go('home');
+ // Guidelines, settings
+ $('guidelinesBtn').onclick=()=>go('guide');
+ $('closeWelcome').onclick=()=>go('home');$('continueWelcome').onclick=()=>{write(STORAGE.welcomed,true);go('home')};$('acknowledge').onchange=e=>$('continueWelcome').disabled=!e.target.checked;
+ $('settingsBtn').onclick=()=>go('settings');
+ loadProfile();renderHistory();go(read(STORAGE.welcomed,false)?'home':'guide');
+ window.addEventListener('beforeunload',()=>{if(videoURL)URL.revokeObjectURL(videoURL);stopCamera()});
+})();
+</script>
+</body>
+</html>
